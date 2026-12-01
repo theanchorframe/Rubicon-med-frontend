@@ -11,6 +11,7 @@
     "build:prerender": "node prerender.js",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
+    "test:seo": "node --test site-seo.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -1,14 +1,27 @@
 User-agent: Googlebot
 Allow: /
+Disallow: /thank-you-consultation
 
 User-agent: Bingbot
 Allow: /
+Disallow: /thank-you-consultation
 
 User-agent: Twitterbot
 Allow: /
 
 User-agent: facebookexternalhit
 Allow: /
+
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Applebot
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /thank-you-consultation
 
 User-agent: *
 Allow: /

@@ -105,12 +105,15 @@ const FAQSection = ({ onOpenConsultationDialog }: FAQSectionProps) => {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "FAQPage",
+            "@id": "https://rubiconmed.us/#faq",
+            isPartOf: { "@id": "https://rubiconmed.us/#webpage" },
+            about: { "@id": "https://rubiconmed.us/#organization" },
             mainEntity: faqs.map((f) => ({
               "@type": "Question",
               name: f.question,
               acceptedAnswer: {
                 "@type": "Answer",
-                text: f.answer.replace(/<[^>]+>/g, ""),
+                text: f.answer.replace(/<[^>]+>/g, "").replace(/&gt;/g, ">").replace(/&amp;/g, "&"),
               },
             })),
           }),

@@ -75,11 +75,12 @@ const BlogPost = () => {
                 __html: JSON.stringify({
                   "@context": "https://schema.org",
                   "@type": "BlogPosting",
+                  "@id": `https://rubiconmed.us/blog/${post.slug}#article`,
                   headline: post.title,
-                  datePublished: post.pubDate,
-                  author: { "@type": "Person", name: post.author },
+                  ...(Number.isNaN(Date.parse(post.pubDate)) ? {} : { datePublished: new Date(post.pubDate).toISOString() }),
+                  author: { "@type": "Person", "@id": "https://rubiconmed.us/about#rob-miraglia", name: post.author, url: "https://rubiconmed.us/about" },
                   publisher: {
-                    "@type": "Organization",
+                    "@id": "https://rubiconmed.us/#organization",
                     name: "Rubicon Medical Marketing & Strategy Consultants",
                   },
                   mainEntityOfPage: `https://rubiconmed.us/blog/${post.slug}`,

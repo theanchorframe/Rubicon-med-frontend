@@ -1,56 +1,19 @@
 import fs from "node:fs";
 import path from "node:path";
 import url from "node:url";
+import { SITE_URL, routeMeta, injectSeo, escapeHtml, pageUrl } from "./site-seo.mjs";
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 const toAbsolute = (p) => path.resolve(__dirname, p);
 
 const template = fs.readFileSync(toAbsolute("dist/index.html"), "utf-8");
 const { render } = await import("./dist/server/entry-server.js");
-const SITE_URL = "https://rubiconmed.us";
 
 // 1. Drop your GHL RSS URL right here:
 const GHL_RSS_URL =
   "https://rss-link.com/feed/0SrLbfkrz5jjCYFZSekh?blogId=xGZaTlixtX1nL58fVk37&limit=25&loadContent=true";
 
 const staticRoutes = ["/", "/blog", "/about", "/services", "/privacy-policy", "/terms-of-service"];
-
-const routeMeta = {
-  "/": {
-    title: "Rubicon Medical | MedTech Marketing & Strategy",
-    description: "MedTech marketing and strategy consulting: market validation, KOL research, roadmapping, forecasting, and commercial growth.",
-    type: "website",
-  },
-  "/blog": {
-    title: "MedTech Strategy Blog | Rubicon Medical",
-    description: "Field-tested perspectives on MedTech market validation, KOL strategy, product launches, and commercial growth.",
-    type: "blog",
-  },
-  "/about": {
-    title: "About Rob Miraglia | Rubicon Medical",
-    description: "Meet Rob Miraglia, a MedTech and Pharma strategy consultant with 25+ years of clinical insight and commercial leadership.",
-    type: "profile",
-  },
-  "/services": {
-    title: "MedTech Consulting Services | Rubicon Medical",
-    description: "Explore product evaluation, market research, KOL programs, launch strategy, roadmapping, pricing, forecasting, and modeling services.",
-    type: "website",
-  },
-  "/privacy-policy": {
-    title: "Privacy Policy | Rubicon Medical",
-    description: "Read the Rubicon Medical privacy policy for information about data collection, usage, disclosure, and privacy rights.",
-    type: "website",
-  },
-  "/terms-of-service": {
-    title: "Terms of Service | Rubicon Medical",
-    description: "Read the Rubicon Medical terms of service for website and consulting service usage information.",
-    type: "website",
-  },
-};
-
-function escapeHtml(value = "") {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
 
 function stripHtml(html = "") {
   return html.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
@@ -108,39 +71,15 @@ function getMeta(route, posts) {
   return routeMeta[route] || routeMeta["/"];
 }
 
-function schemaFor(route, meta, posts) {
-  const base = { "@context": "https://schema.org" };
-  const post = posts.find((entry) => route === `/blog/${entry.slug}`);
-  if (post) {
-    return { ...base, "@type": "BlogPosting", headline: post.title, description: meta.description, datePublished: post.pubDate, author: { "@type": "Person", name: post.author }, publisher: { "@type": "Organization", name: "Rubicon Medical Marketing & Strategy Consultants" }, mainEntityOfPage: `${SITE_URL}${route}` };
-  }
-  if (route === "/") {
-    return { ...base, "@type": "Organization", name: "Rubicon Medical Marketing & Strategy Consultants", url: SITE_URL, founder: { "@type": "Person", name: "Rob Miraglia" }, sameAs: [] };
-  }
-  return { ...base, "@type": "WebPage", name: meta.title, description: meta.description, url: `${SITE_URL}${route}` };
-}
-
-function injectSeo(html, route, posts) {
-  const meta = getMeta(route, posts);
-  const canonical = `${SITE_URL}${route === "/" ? "" : route}`;
-  const image = meta.image || `${SITE_URL}/og-image.png`;
-  const seo = `\n    <title>${escapeHtml(meta.title)}</title>\n    <meta name="description" content="${escapeHtml(meta.description)}" />\n    <link rel="canonical" href="${canonical}" />\n    <meta property="og:title" content="${escapeHtml(meta.title)}" />\n    <meta property="og:description" content="${escapeHtml(meta.description)}" />\n    <meta property="og:type" content="${meta.type === "article" ? "article" : "website"}" />\n    <meta property="og:url" content="${canonical}" />\n    <meta property="og:image" content="${image}" />\n    <meta name="twitter:card" content="summary_large_image" />\n    <meta name="twitter:title" content="${escapeHtml(meta.title)}" />\n    <meta name="twitter:description" content="${escapeHtml(meta.description)}" />\n    <meta name="twitter:image" content="${image}" />\n    <script type="application/ld+json">${JSON.stringify(schemaFor(route, meta, posts))}</script>`;
-  return html
-    .replace(/\s*<title>[\s\S]*?<\/title>/, "")
-    .replace(/\s*<meta name="description"[\s\S]*?>/, "")
-    .replace(/\s*<meta property="og:[\s\S]*?>/g, "")
-    .replace(/\s*<meta name="twitter:[\s\S]*?>/g, "")
-    .replace("</head>", `${seo}\n  </head>`);
-}
-
 (async () => {
   let dynamicRoutes = [];
   let posts = [];
 
   try {
-    const response = await fetch(GHL_RSS_URL);
+    const response = await fetch(GHL_RSS_URL, { signal: AbortSignal.timeout(20000) });
+    if (!response.ok) throw new Error(`RSS request failed: ${response.status}`);
     const xmlText = await response.text();
-    posts = parseRssXml(xmlText);
+    posts = parseRssXml(xmlText).filter((post) => post.slug && !/[\/\\?#]/.test(post.slug) && post.slug !== "." && post.slug !== "..");
     dynamicRoutes = posts.filter((post) => post.slug).map((post) => `/blog/${post.slug}`);
 
     console.log("Dynamic routes found:", dynamicRoutes);
@@ -148,9 +87,10 @@ function injectSeo(html, route, posts) {
     console.error("Failed to fetch GHL RSS feed:", error);
   }
 
-  const allRoutes = [...staticRoutes, ...dynamicRoutes];
+  const allRoutes = [...new Set([...staticRoutes, ...dynamicRoutes])];
+  const renderRoutes = [...allRoutes, "/thank-you-consultation"];
 
-  for (const url of allRoutes) {
+  for (const url of renderRoutes) {
     try {
       const appHtml = render(url, posts);
       const serializedPosts = JSON.stringify(posts).replace(/</g, "\\u003c");
@@ -159,7 +99,7 @@ function injectSeo(html, route, posts) {
           .replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`)
           .replace("</body>", `<script>window.__BLOG_POSTS__=${serializedPosts}</script>\n  </body>`),
         url,
-        posts
+        getMeta(url, posts)
       );
 
       const filePath = url === "/" ? "dist/index.html" : `dist${url}/index.html`;
@@ -176,10 +116,10 @@ function injectSeo(html, route, posts) {
     }
   }
 
-  const sitemapRoutes = allRoutes.map((route) => `${SITE_URL}${route === "/" ? "" : route}`);
+  const sitemapRoutes = allRoutes.map(pageUrl);
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapRoutes
-    .map((loc) => `  <url><loc>${loc}</loc></url>`)
+    .map((loc) => `  <url><loc>${escapeHtml(loc)}</loc></url>`)
     .join("\n")}\n</urlset>\n`;
   fs.writeFileSync(toAbsolute("dist/sitemap.xml"), sitemap);
-  fs.writeFileSync(toAbsolute("dist/robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+  fs.copyFileSync(toAbsolute("public/robots.txt"), toAbsolute("dist/robots.txt"));
 })();

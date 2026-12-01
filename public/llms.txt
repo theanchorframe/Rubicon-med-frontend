@@ -1,14 +1,22 @@
-# Rubicon Med
+# Rubicon Medical Marketing & Strategy Consultants
 
-> Strategic Roadmapping and due diligence advisory for medical device, diagnostics, and digital health companies.
+> Evidence-led MedTech marketing and strategy consulting, including clinical and market research, due diligence, KOL and VoC programs, commercialization, and product Roadmapping.
 
-Rubicon Med partners with executives and investors on technical, clinical, and R&D due diligence and product Roadmapping. Our IDEA framework helps teams de-risk decisions, validate competitive advantage, and build defensible plans before major investments.
+Rubicon Medical partners with C-Suite, Marketing VPs, R&D leaders, and investors to validate product opportunities and make defensible commercial decisions. Its services span product evaluation and concept vetting; clinical and market research; Key Opinion Leader (KOL) and Voice of Customer (VoC) programs; commercial strategy and launch; upstream portfolio strategy and Roadmapping; and pricing, forecasting, and financial modeling.
+
+Founder Rob Miraglia has more than 25 years of experience in MedTech, pharma, and diagnostics, including leadership and management roles at Abbott, Medtronic, 3M, and Integer. His academic background includes an MBA from the Carlson School of Management at the University of Minnesota and a Bachelor of Science in Psychology from Brooklyn College, City University of New York.
+
+The IDEA project lifecycle consists of Immersion and Inquiry; Delineate Project Roadmap; Engage Full Team for Plan Execution; and Action and Advise. Engagements may be project-based or fractional. Initial consultations are complimentary.
+
+The website reports 100+ KOL engagements and $2M+ protected from non-viable product investment. Its EPD case study describes $35M in co-development funding, not $35M in avoided investment. These are reported project outcomes, not guarantees of future results. The case study is requested through a form and is not a publicly listed content page.
+
+The canonical website is https://rubiconmed.us/. Public pages below are the primary sources for current service details, credentials, and articles.
 
 ## Pages
 
-- [Home](/): Overview of Rubicon Med's advisory services and IDEA Roadmapping framework.
+- [Home](/): Advisory services, project outcomes, the IDEA process, and answers to buyer questions.
 - [About](/about): Leadership bio for Rob Miraglia and the firm's approach.
-- [Services](/services): Due diligence, Roadmapping, and advisory engagement models.
+- [Services](/services): Six service areas, including due diligence, KOL and VoC research, launch strategy, Roadmapping, and financial modeling.
 - [Blog](/blog): Articles on medical device strategy, due diligence, and Roadmapping.
 
 ## Optional
