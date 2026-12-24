@@ -13,9 +13,9 @@ const AdvisoryNetworksSection = () => {
       className="border-y border-border/60 py-12 md:py-14"
     >
       <div className="container mx-auto px-4 text-center">
-        <p className="text-primary text-xs md:text-sm font-semibold tracking-[0.2em] mb-4">
+        <h2 className="text-primary text-3xl md:text-4xl lg:text-[2.75rem] xl:text-5xl font-bold text-center mb-4 px-2 max-w-6xl mx-auto leading-tight pb-2">
           Advisory &amp; Market Intelligence
-        </p>
+        </h2>
         <p className="text-navy text-lg md:text-xl lg:text-2xl font-semibold leading-relaxed max-w-5xl mx-auto">
           Vetted specialist across institutional research networks – supporting diligence across cardiovascular, peripheral vascular, and MedTech therapies.
         </p>
