@@ -4,6 +4,7 @@ import HeroSection from "@/components/HeroSection";
 import ProcessSection from "@/components/ProcessSection";
 import IdeaProcessSection from "@/components/IdeaProcessSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
+import AdvisoryNetworksSection from "@/components/AdvisoryNetworksSection";
 import CaseStudiesSection from "@/components/CaseStudiesSection";
 import CTABanner from "@/components/CTABanner";
 import StatsSection from "@/components/StatsSection";
@@ -34,6 +35,7 @@ const Index = () => {
       <HeroSection onOpenConsultation={() => setIsConsultationDialogOpen(true)} />
       <ProcessSection />
       <TestimonialsSection />
+      <AdvisoryNetworksSection />
       <IdeaProcessSection />
       <ServicesSection onOpenConsultationDialog={() => setIsConsultationDialogOpen(true)} />
       <CaseStudiesSection onOpenConsultationDialog={() => setIsConsultationDialogOpen(true)} />
